@@ -1,0 +1,12 @@
+MOVYRA/
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+│
+├── backend/
+│
+├── assets/
+│
+└── README.md
