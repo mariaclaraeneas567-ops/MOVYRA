@@ -157,26 +157,61 @@ footer{
 <footer>MOVYRA © 2026 — Criatividade sem limites.</footer>
 
 <script>
-function generateVideo(){
-  const prompt=document.getElementById("prompt").value.trim();
-  const status=document.getElementById("status");
-  const button=document.getElementById("generate");
 
-  if(!prompt){
-    status.textContent="Escreva uma descrição para o vídeo primeiro.";
+const WORKER_URL = "https://movyra-ai.mariaclaraenes567.workers.dev/";
+
+async function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const style = document.getElementById("style").value;
+  const format = document.getElementById("format").value;
+  const status = document.getElementById("status");
+  const button = document.getElementById("generate");
+  const result = document.getElementById("result");
+
+  if (!prompt) {
+    status.textContent = "Escreva uma descrição para o vídeo primeiro.";
     return;
   }
 
-  status.textContent=
-    "Interface preparada! O próximo passo é conectar o motor de geração de vídeos por inteligência artificial.";
+  button.disabled = true;
+  button.textContent = "CRIANDO ROTEIRO...";
+  status.textContent = "A inteligência artificial está trabalhando...";
+  result.textContent = "";
 
-  document.getElementById("result").textContent=
-    "Sua ideia: "+prompt+
-    " | Estilo: "+document.getElementById("style").value+
-    " | Formato: "+document.getElementById("format").value;
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        idea:
+          prompt +
+          "\nEstilo visual: " + style +
+          "\nFormato: " + format
+      })
+    });
 
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Não foi possível gerar o roteiro.");
+    }
+
+    result.textContent = data.roteiro;
+    status.textContent = "Roteiro criado com sucesso!";
+
+  } catch (error) {
+    status.textContent = "Erro na geração: " + error.message;
+    result.textContent = "Tente novamente em alguns instantes.";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "GERAR VÍDEO COM IA";
+  }
 }
 </script>
 
 </body>
 </html>
+
